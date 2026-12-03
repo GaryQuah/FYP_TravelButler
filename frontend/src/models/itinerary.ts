@@ -12,3 +12,7 @@ export interface ItineraryCreationData {
   end_time: string;
   description: string;
 }
+
+export interface ItineraryAnalysis {
+  recommendations: ItineraryCreationData[];
+}

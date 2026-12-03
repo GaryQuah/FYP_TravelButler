@@ -1,10 +1,13 @@
 import React from "react";
 import { MiniItineraryCard } from "../cards/MiniItineraryCard";
-import type { ItineraryCreationData } from "../../models";
+import type {
+  ItineraryAnalysis,
+  ItineraryCreationData,
+} from "../../models";
 
 interface Props {
   onClose: () => void;
-  analysis: any | null;
+  analysis: ItineraryAnalysis | null;
   onAddToItinerary: (item: ItineraryCreationData) => void;
   onAddAllToItinerary: () => void;
 }
@@ -33,13 +36,7 @@ const ItineraryAnalysisModal: React.FC<Props> = ({
               >
                 Add All to Itinerary
               </button>
-              {analysis.recommendations.map((rec: any, index: number) => {
-                const itinerary: ItineraryCreationData = {
-                  activity_name: rec.activity_name,
-                  start_time: rec.start_time,
-                  end_time: rec.end_time,
-                  description: rec.description,
-                };
+              {analysis.recommendations.map((itinerary, index) => {
                 return (
                   <MiniItineraryCard
                     key={index}
