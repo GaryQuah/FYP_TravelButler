@@ -16,7 +16,11 @@ import {
 
 import { analyzeDescription, analyzeItinerary } from "../../api/gemini.ts";
 import { addExpenditure, getTripBudget } from "../../api/budget.ts";
-import type { Itinerary, ItineraryCreationData } from "../../models";
+import type {
+  Itinerary,
+  ItineraryAnalysis,
+  ItineraryCreationData,
+} from "../../models";
 import { rebaseItineraryDates } from "../../utils/dateUtils";
 
 import "../..//assets/css/TripItineraryPage.css";
@@ -58,7 +62,7 @@ export function TripItineraryPage() {
   const [editingItinerary, setEditingItinerary] = useState<Itinerary | null>(
     null,
   );
-  const [analysis, setAnalysis] = useState<any | null>(null);
+  const [analysis, setAnalysis] = useState<ItineraryAnalysis | null>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isAddingRecommendations, setIsAddingRecommendations] = useState(false);
@@ -94,15 +98,8 @@ export function TripItineraryPage() {
 
     setIsAddingRecommendations(true);
     try {
-      const recommendations: ItineraryCreationData[] =
-        analysis.recommendations.map((rec: any) => ({
-          activity_name: rec.recommendation.activity_name,
-          start_time: rec.gap_start_time,
-          end_time: rec.gap_end_time,
-          description: rec.recommendation.description,
-        }));
       const rebasedRecommendations = rebaseItineraryDates(
-        recommendations,
+        analysis.recommendations,
         dates,
       );
       const itineraryPromises = rebasedRecommendations.map((item) =>
@@ -278,7 +275,8 @@ export function TripItineraryPage() {
       // Remove the added itinerary from the analysis recommendations
       if (analysis && analysis.recommendations) {
         const updatedRecommendations = analysis.recommendations.filter(
-          (rec: Itinerary) => rec.activity_name !== itineraryData.activity_name,
+          (recommendation) =>
+            recommendation.activity_name !== itineraryData.activity_name,
         );
         setAnalysis({ ...analysis, recommendations: updatedRecommendations });
       }
@@ -454,8 +452,7 @@ export function TripItineraryPage() {
         onHide={() => setIsDateModalOpen(false)}
         onSave={handleSaveAllItineraries}
         itineraryDates={(analysis?.recommendations ?? []).map(
-          (rec: { gap_start_time: string }) =>
-            rec.gap_start_time.slice(0, 10),
+          (recommendation) => recommendation.start_time.slice(0, 10),
         )}
         minDate={formatDateForInput(trip?.start_date)}
         maxDate={formatDateForInput(trip?.end_date)}

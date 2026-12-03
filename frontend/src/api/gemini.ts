@@ -1,5 +1,6 @@
 
 import { apiFetch } from './apiFetch';
+import type { Itinerary, ItineraryAnalysis } from '../models';
 
 const BASE_URL = '/api/gemini';
 
@@ -19,7 +20,9 @@ export async function analyzeReceipt(file: File) {
   return response.json();
 }
 
-export async function analyzeItinerary(itinerary: any[]) {
+export async function analyzeItinerary(
+  itinerary: Itinerary[],
+): Promise<ItineraryAnalysis> {
   const response = await apiFetch(`${BASE_URL}/analyze-itinerary`, {
     method: "POST",
     headers: {
